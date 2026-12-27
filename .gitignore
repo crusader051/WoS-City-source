@@ -1,0 +1,12 @@
+out/
+*.o
+__pycache__/
+*.zip
+# taken out of the release by tools/get_parts.py
+src/hudart/*.raw
+!src/hudart/ch_*.raw
+src/suit/symps.inc
+src/suit/suitps.inc
+launcher/app.ico
+launcher/black.png
+launcher/red.png

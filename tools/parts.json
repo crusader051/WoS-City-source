@@ -1,0 +1,146 @@
+{
+ "from": {
+  "wos9.dll": {
+   "sha256": "39273fa01641df9ec7cc6c8a6be0c43a5f6b31d51beb7e1e4a83979b9ece332b",
+   "size": 47720960
+  },
+  "Web of Shadows.exe": {
+   "sha256": "ac824aeadd8e55d22a57a31c9fdcdeb55e6728d8a437d05d88ec999c073b3275",
+   "size": 1125376
+  }
+ },
+ "files": [
+  {
+   "to": "src/hudart/bg0.raw",
+   "file": "wos9.dll",
+   "offset": 1571888,
+   "size": 65536,
+   "sha256": "1e32117c67abe4d77c4c99fed466645da1cc968106283bba4514df1f1be3f9ea"
+  },
+  {
+   "to": "src/hudart/bg1.raw",
+   "file": "wos9.dll",
+   "offset": 1637424,
+   "size": 65536,
+   "sha256": "01ee23628519996f3ad2e775644b93b0a76188fea8048a94f92f0ddb81895df1"
+  },
+  {
+   "to": "src/hudart/bossbust.raw",
+   "file": "wos9.dll",
+   "offset": 8374080,
+   "size": 24454688,
+   "sha256": "f8fb329b23148fc9f7ceb8bae3f3709f0bbd1a2c6d463d320a115a1f7af53817"
+  },
+  {
+   "to": "src/hudart/cross.raw",
+   "file": "wos9.dll",
+   "offset": 45683376,
+   "size": 295056,
+   "sha256": "24cc377205113fd590325362e17738e122dd5c31ac50f3ee7b187051b20da74d"
+  },
+  {
+   "to": "src/hudart/digits.raw",
+   "file": "wos9.dll",
+   "offset": 6349632,
+   "size": 844800,
+   "sha256": "15fc7fe590d6fd5bda6e1cfe386a943371b4f9978fa48f7639c131b2455b7914"
+  },
+  {
+   "to": "src/hudart/faces.raw",
+   "file": "wos9.dll",
+   "offset": 7194432,
+   "size": 1179648,
+   "sha256": "61e443261d119fd7f11e3ac5a6e230e836db7a55521a979ea82c439c6aa13a16"
+  },
+  {
+   "to": "src/hudart/foeface.raw",
+   "file": "wos9.dll",
+   "offset": 32828768,
+   "size": 7340032,
+   "sha256": "ccce570f611d3c29d9afa8f988a7c1c08ad06126dd7582c76f2f2a8a07d3db95"
+  },
+  {
+   "to": "src/hudart/foeshape.raw",
+   "file": "wos9.dll",
+   "offset": 40168800,
+   "size": 5376000,
+   "sha256": "922612bfe40ac6777e85d83102b59a78e39ef2b22e11f61b43097d063a9330db"
+  },
+  {
+   "to": "src/hudart/frame.raw",
+   "file": "wos9.dll",
+   "offset": 5405888,
+   "size": 943744,
+   "sha256": "e44955121bddd54b2c11699532fa3d1bfaaac2d199d9569b74088985025ccba5"
+  },
+  {
+   "to": "src/hudart/live.raw",
+   "file": "wos9.dll",
+   "offset": 1702960,
+   "size": 295056,
+   "sha256": "e646e2ba2d8bd75a053f8704e13c51031f5c7ae8653ce6b27ea46474de74daa4"
+  },
+  {
+   "to": "src/hudart/skin.raw",
+   "file": "wos9.dll",
+   "offset": 1998016,
+   "size": 3145728,
+   "sha256": "68a807a8489b65fc8c0f353f645422a4a78ab1e30b93495f8dec1ee1eaa5d7a5"
+  },
+  {
+   "to": "src/hudart/spider.raw",
+   "file": "wos9.dll",
+   "offset": 5143744,
+   "size": 262144,
+   "sha256": "4c48a93df66ba5f3c6fed1831da1c5cebac902695dd8e39a1099e2be37017cc7"
+  },
+  {
+   "to": "launcher/app.ico",
+   "file": "Web of Shadows.exe",
+   "offset": 717636,
+   "size": 171305,
+   "sha256": "834d2b796ed654a7aa0952716d52f369c7415fe21610d9e93e0eba00e883786f"
+  },
+  {
+   "to": "launcher/black.png",
+   "file": "Web of Shadows.exe",
+   "offset": 35124,
+   "size": 323320,
+   "sha256": "01018aed33aad8bbe6d91a7489910b0e2b8617bb1e1c40ac370e602d02391646"
+  },
+  {
+   "to": "launcher/red.png",
+   "file": "Web of Shadows.exe",
+   "offset": 358452,
+   "size": 359173,
+   "sha256": "042c92ba9a61cdf0e135227687aa98c2f092e9b474f0a9b25a95b6022f59ed32"
+  }
+ ],
+ "arrays": {
+  "suitCode": {
+   "file": "wos9.dll",
+   "offset": 46562288,
+   "count": 2068
+  },
+  "sym_67b75ada": {
+   "file": "wos9.dll",
+   "offset": 46570580,
+   "count": 1979
+  },
+  "sym_270355d5": {
+   "file": "wos9.dll",
+   "offset": 46578496,
+   "count": 1901
+  },
+  "sym_859c683c": {
+   "file": "wos9.dll",
+   "offset": 46586100,
+   "count": 1655
+  },
+  "sym_66e347cd": {
+   "file": "wos9.dll",
+   "offset": 46592720,
+   "count": 1767
+  }
+ }
+}
