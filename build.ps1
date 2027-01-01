@@ -1,6 +1,6 @@
 # build.ps1 : builds the three binaries of WoS City into .\out
 #   .\build.ps1 -Compiler C:\llvm-mingw-20261215-ucrt-x86_64
-# Before the first build: python tools\get_parts.py WoS-City-1.0.zip
+# Before the first build: python tools\get_parts.py WoS-City-1.1.zip
 param([Parameter(Mandatory = $true)][string]$Compiler)
 $ErrorActionPreference = 'Stop'
 $cc = Join-Path $Compiler 'bin\i686-w64-mingw32-clang++.exe'
@@ -30,7 +30,7 @@ if ($LASTEXITCODE) { throw 'webmenu.dll' }
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"; $w = "$net\WPF"
 Push-Location "$PSScriptRoot\launcher"
 try {
-  & "$net\csc.exe" /nologo /codepage:65001 /optimize+ /target:winexe "/out:$out\Web of Shadows.exe" /win32icon:app.ico /res:ui.xaml,ui.xaml /res:black.png,black.png /res:red.png,red.png /res:app.ico,app.ico /res:en.txt,en.txt /res:exe.patch,exe.patch "/r:$w\PresentationFramework.dll" "/r:$w\PresentationCore.dll" "/r:$w\WindowsBase.dll" "/r:$w\UIAutomationTypes.dll" /r:System.Xaml.dll /r:System.Xml.dll Launcher.cs Fx.cs Setup.cs
+  & "$net\csc.exe" /nologo /codepage:65001 /optimize+ /target:winexe "/out:$out\Web of Shadows.exe" /win32icon:app.ico /res:ui.xaml,ui.xaml /res:black.png,black.png /res:red.png,red.png /res:app.ico,app.ico /res:en.txt,en.txt /res:exe.patch,exe.patch "/r:$w\PresentationFramework.dll" "/r:$w\PresentationCore.dll" "/r:$w\WindowsBase.dll" "/r:$w\UIAutomationTypes.dll" /r:System.Xaml.dll /r:System.Xml.dll /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll Launcher.cs Fx.cs Setup.cs UpdateEngine.cs
   if ($LASTEXITCODE) { throw 'launcher' }
 } finally { Pop-Location }
 Remove-Item "$out\*.o"

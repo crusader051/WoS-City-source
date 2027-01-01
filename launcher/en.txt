@@ -125,7 +125,7 @@ Vulkan быстрее. Direct3D 9 пригодится, если Vulkan не з�
 Людей на улицах=People on the streets
 Люди=People
 Сколько людей на улицах. Обычно 60%=How many people are out. Normally 60%
-Сколько машин на дорогах. Обычно 60%=How many cars are out. Normally 60%
+Сколько машин на дорогах. Обычно 13%=How many cars are out. Normally 13%
 Сколько прохожих вокруг. Обычно 60 %.=How many people are around. Normally 60 %.
 Машин=Cars
 Машины=Cars

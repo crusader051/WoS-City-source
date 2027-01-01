@@ -4,6 +4,8 @@
 // Here: in flight the followed point no longer runs ahead along the view, the distance is `dist`, plus `lag` seconds of the speed away from the camera -
 // on the forward swing the hero pulls away, at the top of the arc the camera catches up. flightcam.txt "dist lag" tunes it live, "0" = original.
 namespace flightcam{
+// Updated by the existing QTE widget hook. Small combat hints are not scripted cameras.
+static bool scripted=false;
 typedef void(__fastcall*Eye)(BYTE*,void*,DWORD); // thiscall with one argument (ret 4)
 static const Eye real=(Eye)0x9075c0;static DWORD* const slot=(DWORD*)(0xbe766c+0xd0);
 static float f=0,dist=8.8f,lag=.07f,away=0,extra=0,now_=0;static DWORD swingAt=0;static bool on=false;
@@ -17,6 +19,7 @@ static bool pinned(BYTE* s,DWORD arg){static DWORD nx=0;static bool have=false;s
 static bool pinned(BYTE*,DWORD){return false;}
 #endif
 static void __fastcall eye(BYTE* s,void*,DWORD arg){
+ if(scripted){f=away=extra=0;swingAt=0;real(s,0,arg);return;}
  if(pinned(s,arg))return;
  static LARGE_INTEGER fq,last;static float lp[3];static BYTE* who=nullptr;LARGE_INTEGER q;if(!fq.QuadPart)QueryPerformanceFrequency(&fq);QueryPerformanceCounter(&q);float dt=float(double(q.QuadPart-last.QuadPart)/fq.QuadPart);last=q;
  DWORD t=GetTickCount();poll(t);const float* h=(const float*)0x10F96E0;float v[3];for(int i=0;i<3;i++){v[i]=(h[i]-lp[i])/std::max(dt,.001f);lp[i]=h[i];}
@@ -36,6 +39,7 @@ static DWORD* const cslot[2]={(DWORD*)(0xbef874+0xd0),(DWORD*)(0xbe7a9c+0xd0)};s
 static float far_=3,cf=0,cadd=0,cnow=0;static BYTE* cwho=nullptr;
 static void cpoll(DWORD t){static DWORD nx=0;if((LONG)(t-nx)<0)return;nx=t+500;float a=3;if(FILE* q=fopen("combatcam.txt","r")){float x;if(fscanf(q,"%f",&x)==1)a=std::clamp(x,0.f,8.f);fclose(q);}far_=a;}
 static void __fastcall ceye(BYTE* s,void*,DWORD arg){
+ if(scripted){cf=cadd=0;real(s,0,arg);return;}
  static LARGE_INTEGER fq,last;LARGE_INTEGER q;if(!fq.QuadPart)QueryPerformanceFrequency(&fq);QueryPerformanceCounter(&q);float dt=float(double(q.QuadPart-last.QuadPart)/fq.QuadPart);last=q;
  cpoll(GetTickCount());if(dt>.5f){cf=cadd=0;}if(cwho!=s)cwho=s;dt=std::min(dt,.1f);
  cf+=((far_>0?1.f:0.f)-cf)*(1-expf(-dt/.45f));if(cf<.004f&&far_<=0){cf=cadd=0;real(s,0,arg);return;}

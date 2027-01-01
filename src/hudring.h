@@ -251,7 +251,7 @@ static bool dip(Dev d,D3DPRIMITIVETYPE t,INT b,UINT mi,UINT nv,UINT si,UINT pc_,
  if(inMap){DWORD h=hashOf(curPS);IDirect3DPixelShader9* s=h==0x6c4aa14d?psCity:h==0x315c86e5?psIcon:nullptr;if(!s)return false;window(d);float sv[8];bool mv=false;
   if(s==psIcon){const float* V=rawV;float w=V[15];if(w>1){float x=V[3]/w,y=V[7]/w,r=sqrtf(x*x+y*y),rad=hypotf(V[0],V[4])*fabsf(V[16])/w;if(r>.02f&&rad<.22f){const float mx=.93f,my=.54f;float q=std::min(mx/std::max(fabsf(x),1e-4f),my/std::max(fabsf(y),1e-4f));if(r<.9f)q=std::min(q,1.f);if(fabsf(q-1)>1e-3f){memcpy(sv,V,32);float o[8];memcpy(o,V,32);o[3]=x*q*w;o[7]=y*q*w;oVC(d,0,o,2);mv=true;}}}}
   if(s==psIcon){IDirect3DBaseTexture9* b0=nullptr;d->GetTexture(0,&b0);int k=b0?glyphs::kind(b0):0;const bool hero=marks::like(rawP,.2745f,.549f,.8627f);IDirect3DTexture9* g=nullptr;float big=1,al=rawP[3];
-   if(k==9||k==10){g=marks::sheet(d,k-9);big=1.35f;
+   if(!hero&&(k==9||k==10)){g=marks::sheet(d,k-9);big=1.35f;
 if(hashOf(curVS)==0x34103940)learn(d,b,mi,nv,k-9);}
    else if(k==15&&!hero){int c=marks::byColour(rawP);const float *V=rawV;float rad=V[15]>1?hypotf(V[0],V[2])*fabsf(V[16])/V[15]:0;const float want=c==marks::MISSION?.094f:c==marks::CRIME?.08f:.062f;   // the size of the mark, in halves of the map's square
     if(hashOf(curVS)==0xa99c4fde){if(rad<.06f){b0->Release();if(mv)oVC(d,0,sv,2);return true;}float ph=marks::phase();g=marks::one(d,marks::WAVE);al=(1-ph)*(1-ph)*.9f;big=want*(1+1.1f*ph)/rad;}else{g=marks::one(d,c);if(rad>.004f)big=want/rad;}}
@@ -262,7 +262,7 @@ if(hashOf(curVS)==0x34103940)learn(d,b,mi,nv,k-9);}
     oSPS(d,s);hr=oDIP(d,t,b,mi,nv,si,pc_);oSPS(d,(IDirect3DPixelShader9*)curPS);d->SetTexture(0,was);if(was)was->Release();oPC(d,0,rawP,1);oVC(d,0,sv,2);d->SetRenderState(D3DRS_ZENABLE,ze);return true;}}
   bool arrow=s==psIcon&&fabsf(rawP[0]-.2745f)<.01f&&fabsf(rawP[1]-.549f)<.01f&&fabsf(rawP[2]-.8627f)<.01f;   // the hero's arrow takes whatever picture the last mark left bound: plain colour instead
   DWORD ze=1;if(s==psIcon){d->GetRenderState(D3DRS_ZENABLE,&ze);d->SetRenderState(D3DRS_ZENABLE,0);}   // marks lie on top of the houses (the arrow used to shimmer through them)
-  oSPS(d,arrow?psSolid:s);hr=oDIP(d,t,b,mi,nv,si,pc_);oSPS(d,(IDirect3DPixelShader9*)curPS);if(mv)oVC(d,0,sv,2);if(s==psIcon)d->SetRenderState(D3DRS_ZENABLE,ze);return true;}
+  if(arrow){const float white[4]={1,1,1,rawP[3]};oPC(d,0,white,1);}oSPS(d,arrow?psSolid:s);hr=oDIP(d,t,b,mi,nv,si,pc_);if(arrow)oPC(d,0,rawP,1);oSPS(d,(IDirect3DPixelShader9*)curPS);if(mv)oVC(d,0,sv,2);if(s==psIcon)d->SetRenderState(D3DRS_ZENABLE,ze);return true;}
  if(talkDraw(d,nv,pc_)){hr=D3D_OK;return true;}
  const bool quad_=(nv==4||nv==8)&&uiQuad();if(nv<=400){IDirect3DBaseTexture9* b0=nullptr;d->GetTexture(0,&b0);if(b0){int k=glyphs::kind(b0);if(k>8){HRESULT q;if(markDraw(d,t,b,mi,nv,si,pc_,k,b0,q)){b0->Release();hr=q;return true;}}else if(k)if(IDirect3DTexture9* g=glyphs::sheet(d,(k-1)&3,k>4)){   // a button of a hint
    if(uiQuad()){const float *m=rawV,*c=rawV+24;const float X=m[0]*c[0]+m[1]*c[1]+m[2]*c[2]+m[3],Y=m[4]*c[0]+m[5]*c[1]+m[6]*c[2]+m[7];StIcon to;if(stripIcon((1+X)*320,(1-Y)*240,to)){   // inside the words of a mission's strip

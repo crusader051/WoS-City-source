@@ -13,7 +13,7 @@ static double clk(){return fog::hudring::clk();}
 static const char* bad=nullptr;
 static bool ready(){return hooked&&fog::hudring::psPic&&fog::hudring::psType&&fog::hudring::tkFont()&&fog::glyphs::load();}
 static void __fastcall draw(BYTE* w,void*){
- if(!ready()){((void(__thiscall*)(BYTE*))realDraw)(w);return;}
+ if(!ready()||*(unsigned*)(w+0x154)>11){((void(__thiscall*)(BYTE*))realDraw)(w);return;}
  BYTE* g=*(BYTE**)0xfc2f84;if(!sb(w,0x10)||(g&&g[0x58]&&!g[0x59])||!sb(w,0xdc))return;
  int id=*(int*)(w+0x158);St* s=nullptr;for(auto& q:all)if(q.id==id&&!q.gone)s=&q;double t=clk();
  if(!s){all.push_back({});s=&all.back();s->id=id;s->born=t;if(scene)s->kind=1;
@@ -29,7 +29,24 @@ static void install(){static bool tried=false;if(tried)return;tried=true;if(!Get
  BYTE* p=tr;auto jmp=[&]{*p++=0xe9;*(int*)p=int(0x70c7e0-(DWORD)p-4);p+=4;};auto one=[&](void* a,BYTE v){*p++=0xc6;*p++=5;*(void**)p=a;p+=4;*p++=v;};
  one((void*)&scene,1);one(&fresh,0);jmp();BYTE* own=p;const BYTE mr[]={0x35,0x1d,0x2d,0x3d};for(int i=0;i<4;i++){*p++=0x89;*p++=mr[i];*(DWORD**)p=&regs[i];p+=4;}one(&fresh,1);one((void*)&scene,1);jmp();
  DWORD o;VirtualProtect(tr,sizeof tr,PAGE_EXECUTE_READWRITE,&o);FlushInstructionCache(GetCurrentProcess(),tr,sizeof tr);lead(SCENE,(DWORD)tr);for(DWORD a:OWN)lead(a,(DWORD)own);DWORD f=(DWORD)draw;dodge::put((BYTE*)slot,(BYTE*)&f,4);hooked=true;logLine("qte: ready");}
-static void remove(){if(!hooked)return;hooked=false;DWORD f=realDraw;dodge::put((BYTE*)slot,(BYTE*)&f,4);lead(SCENE,0x70c7e0);for(DWORD a:OWN)lead(a,0x70c7e0);all.clear();}
+// The Classic raw mouse patch stopped the two automatic recenter timers.
+ // Restore their original subtractions only for scene / struggle prompts.
+static void camera(bool active){
+ if(active==flightcam::scripted)return;
+ flightcam::scripted=active;
+ static bool owned=false;
+ if(!active&&!owned)return;
+ const BYTE orig[]={0xf2,0x0f,0x5c,0xc1},stopped[]={0x90,0x90,0x90,0x90};
+ const BYTE *before=active?stopped:orig,*after=active?orig:stopped;
+ BYTE* a=(BYTE*)0x913292;BYTE* b=(BYTE*)0x913369;
+ const BYTE head[]={0x0f,0x5a,0xc0},tail[]={0x66,0x0f,0x5a,0xc0,0xf3,0x0f,0x11,0x86};
+ for(auto p:{a,b})if(memcmp(p-3,head,3)||memcmp(p,before,4)||memcmp(p+4,tail,8)){
+   logLine("qte camera: timer signature mismatch, left alone");return;}
+ dodge::put(a,after,4);if(memcmp(a,after,4))return;
+ dodge::put(b,after,4);if(memcmp(b,after,4)){dodge::put(a,before,4);return;}
+ owned=active;logLine(active?"qte camera: native":"qte camera: Classic");
+}
+static void remove(){camera(false);if(!hooked)return;hooked=false;DWORD f=realDraw;dodge::put((BYTE*)slot,(BYTE*)&f,4);lead(SCENE,0x70c7e0);for(DWORD a:OWN)lead(a,0x70c7e0);all.clear();}
 // is the asked button down right now (what the hands do, before padmap changes it)
 static bool held(int b){const XINPUT_GAMEPAD& g=fog::glyphs::hand;if(fog::glyphs::dev()<2){static const WORD m[]={XINPUT_GAMEPAD_A,XINPUT_GAMEPAD_Y,XINPUT_GAMEPAD_X,XINPUT_GAMEPAD_B,XINPUT_GAMEPAD_LEFT_SHOULDER,XINPUT_GAMEPAD_RIGHT_SHOULDER,XINPUT_GAMEPAD_LEFT_THUMB,0,15,0,0,15};
   return b==7?g.bRightTrigger>90:b==9?hypotf(g.sThumbLX,g.sThumbLY)>18000:b==10?hypotf(g.sThumbRX,g.sThumbRY)>18000:b>=0&&b<12&&(g.wButtons&m[b]);}
@@ -95,5 +112,8 @@ static void frame(Dev d){install();if(!hooked)return;static double lt=0;static f
   l.R=(s.kind?33.f:15.f)*std::clamp(s.s,.6f,1.6f);l.x=std::clamp(s.x/640*W,l.R*1.5f,W-l.R*1.5f);l.y=std::clamp(s.y/480*900,l.R*1.5f,900-l.R*1.5f);l.way=s.owner||s.kind==2?FILL:ZONE;l.p=l.way==FILL?s.p:fmodf(l.age,.95f)/.95f;l.q=s.qs;
   if(s.kind){want=want||!s.gone;const bool stick=s.btn==9||s.btn==10;l.turn=s.kind==2&&stick&&s.anim>0&&s.anim<7?s.anim:0;l.word=say(l.turn>=5?3:l.turn?4:stick?5:s.kind==2||s.presses>1?1:s.was&&t-s.down>.4?2:0);if(l.end>=0&&!l.ok)l.shake=sinf(l.end*60)*9*(1-std::clamp(l.end/.35f,0.f,1.f))*(s.kind==2);}
   L.push_back(l);n++;}
+ bool scripted=false;
+ for(const St& s:all)if(s.kind&&(!s.gone||t-s.gone<.45)){scripted=true;break;}
+ camera(scripted);
  dim+=((want?1.f:0.f)-dim)*(1-expf(-dt*(want?9.f:7.f)));if(!want&&dim<.02f)dim=0;paint(d,L,dim);}
 }

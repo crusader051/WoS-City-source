@@ -37,7 +37,7 @@
 <div class="v" id="v5"></div>
 <div class="v" id="v6"><div class="t">Spider-Man<small>Web of Shadows</small></div><div id="tip"></div><div id="ld"><b></b></div></div></div><div id="bar"></div>
 <script>/*ART*/</script><!--CITY--><script>
-const GAME=!!(window.chrome&&chrome.webview),tell=m=>GAME&&chrome.webview.postMessage(m),$=q=>document.querySelector(q),st=$('#st'),cv=$('#c'),g=cv.getContext('webgl2',{antialias:false,alpha:false});
+const GAME=!!(window.classicUI||(window.chrome&&chrome.webview)),tell=m=>GAME&&(window.classicUI||chrome.webview).postMessage(m),$=q=>document.querySelector(q),st=$('#st'),cv=$('#c'),g=cv.getContext('webgl2',{antialias:false,alpha:false});
 const ITEMS=['Продолжить','Новая игра','Загрузить','Настройки','Выйти'],NAMES=['Главное меню','Загрузка'],PG=[5,6];
 for(const i of[5])$('#v'+i).innerHTML='<div class="t">Spider-Man<small>Web of Shadows</small></div><nav class="in">'+ITEMS.map((n,k)=>`<button data-k="${k}" style="--i:${k}"><i></i>${n}</button>`).join('')+'</nav>'+'<div id="sub"></div><div id="bye">'+(GAME?'':'Здесь игра закроется. Нажми, чтобы вернуться в макет.')+'</div>';
 /* one art = several layers. Every point of a layer has its own depth: near points travel further, so a still picture gets volume */
@@ -174,6 +174,6 @@ const sees=m=>{if(m.t=='set'){Object.assign(val,m.v);if(page==3){const f=foc;set
 // sounds: the game's own, asked from it
 if(GAME){const sig=()=>[sel,page,foc,cat,v,JSON.stringify(val)].join('|');onkeydown=(f=>e=>{const a=sig(),w=v==6;f(e);if(w||e.key=='Tab')return;const ch=sig()!=a,k=e.key;if(k=='Escape')ch&&tell('snd back');else if(k=='Enter')e.repeat||tell('snd ok');else if(ch)tell('snd '+({ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[k]||'page'))})(onkeydown);
  let hot=null;document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('button,.rw');if(byPad||v==6||b==hot)return;hot=b;if(b)tell('snd up')});document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&e.isTrusted&&v!=6)tell('snd ok')},true)}
-if(GAME){chrome.webview.addEventListener('message',e=>sees(e.data));window.onerror=(m,f,l)=>tell('error '+m+' '+l);oncontextmenu=e=>e.preventDefault()}
+if(GAME){(window.classicUI||chrome.webview).addEventListener('message',e=>sees(e.data));window.onerror=(m,f,l)=>tell('error '+m+' '+l);oncontextmenu=e=>e.preventDefault()}
 pick(0);go(location.hash=='#2'?6:5);requestAnimationFrame(frame);tell('ready');
 </script></body></html>

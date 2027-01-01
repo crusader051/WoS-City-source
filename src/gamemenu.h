@@ -31,7 +31,7 @@ static const Opt opts[]={
  {"Display",1,[](int v){display=v;}},{"AutoStart",0,nullptr},{"LimitIndex",2,[](int v){cap=std::clamp(v,0,9);}},{"SyncIndex",0,[](int v){vs=v;}},{"Latency",0,[](int v){lat=v;}},{"Vulkan",1,[](int v){vk=v;}},{"Stats",0,[](int v){hud=v;}},
  {"DetailIndex",0,[](int v){lod=v;}},{"AFIndex",4,[](int v){af=v;}},{"ObjectRange",2,[](int v){static const float p[]={4,6,8},q[]={5,7.5f,10};v=std::clamp(v,0,2);farview::parts=p[v];farview::props=q[v];}},
  {"ShadowQuality",2,[](int v){smap::quality=v;}},{"CornerShade",100,[](int v){finish::corner=v*.01f;}},{"Sharpness",35,[](int v){finish::sharp=v*.01f;}},{"Stylize",100,[](int v){ink::all=v*.01f;}},{"Smoothing",1,[](int v){finish::smooth=(float)v;}},{"Rooms",1,[](int v){inroom::on=v!=0;}},{"SuitGloss",100,[](int v){fog::suitK[0]=v*.01f;fog::suitK[1]=v*.0075f;}},
- {"CrowdDensity",60,[](int v){cityrange::crowd=v;cityrange::exact=true;}},{"TrafficDensity",60,[](int v){cityrange::traffic=v*.01f;cityrange::exact=true;}},
+ {"CrowdDensity",60,[](int v){cityrange::crowd=v;cityrange::exact=true;}},{"TrafficDensity",13,[](int v){cityrange::traffic=std::clamp(v,0,120)*.01f;cityrange::exact=true;}},
  {"MaxPeds",170,[](int v){cityrange::maxPeds=v;cityrange::exact=true;}},{"CrowdRange",450,[](int v){cityrange::spriteLow=cityrange::spriteHigh=(float)v;}},{"CrowdRangeHigh",450,nullptr},{"TrafficRange",1500,[](int v){cityrange::farR=(float)v;}},{"CarDraw",1500,[](int v){cityrange::carDraw=(float)v;}},{"TrafficCars",1900,[](int v){cityrange::farCars=v;}},
  {"CityTime",1,[](int v){timeMode=v;}},{"Weather",0,[](int v){weatherSel=v;}},{"WeatherSpeed",1,[](int v){weatherSpeed=v;}},
  {"Rumble",100,[](int v){(void)v;
@@ -50,7 +50,7 @@ static const Opt opts[]={
 #ifdef PLAY_BUILD
   ds::lightbar=v;
 #endif
- }},{"Language",0,[](int v){fog::gametext::setLang(v);}},{"Compass",1,[](int v){fog::marks::compassOn=v!=0;}},{"DodgeBind",0,[](int v){dodge::bind(v);}},{"MotionBlur",100,[](int v){motionBlurK=v*.01f;}}};
+ }},{"Language",1,[](int v){fog::gametext::setLang(v);}},{"Compass",1,[](int v){fog::marks::compassOn=v!=0;}},{"DodgeBind",0,[](int v){dodge::bind(v);}},{"MotionBlur",100,[](int v){motionBlurK=v*.01f;}}};
 static const char* const txts[]={"txt:sm3air.txt:3:0","txt:sm3air.txt:3:1","txt:sm3air.txt:3:2","txt:swingfeel.txt:1:0","txt:sm3anim.txt:1:0"};
 static const char* const awls[]={"VideoW","VideoShadows","VideoParticles","VideoPostProcFx","MouseSens"};
 // the keys of the game, in the order of its own table: object *(0x111374c) + 0x12c, read by the game every frame, so a new key works at once

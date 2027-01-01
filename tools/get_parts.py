@@ -1,6 +1,6 @@
 """Takes the pictures and shader numbers that are NOT kept in this repository out of the released archive.
 
-    python tools/get_parts.py WoS-City-1.0.zip
+    python tools/get_parts.py WoS-City-1.1.zip
 
 They are built into the released wos9.dll and launcher byte for byte; parts.json says where. Nothing is downloaded.
 """
@@ -19,7 +19,7 @@ def main():
     for name, want in parts["from"].items():
         have[name] = z.read(WHERE[name])
         if hashlib.sha256(have[name]).hexdigest() != want["sha256"]:
-            sys.exit(f"{name}: this is not the file of release 1.0")
+            sys.exit(f"{name}: this is not the file of release W1.1")
     for f in parts["files"]:
         b = have[f["file"]][f["offset"]:f["offset"] + f["size"]]
         if hashlib.sha256(b).hexdigest() != f["sha256"]:

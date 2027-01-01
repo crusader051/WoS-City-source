@@ -191,8 +191,9 @@ static DWORD WINAPI worker(void*){
 
 static int leftPull=0;static bool dpadLeft=false;static bool hideLeft=false;   // last L2/LT the game was given (sprint.h)
 }namespace gamemenu{static bool pad(XINPUT_GAMEPAD& g);}namespace padmap{static void apply(XINPUT_GAMEPAD& g);}namespace ds{
+static void noteInput(const XINPUT_GAMEPAD* g);
 static DWORD getState0(DWORD user,XINPUT_STATE* s);
-static DWORD WINAPI getState(DWORD user,XINPUT_STATE* s){DWORD r=getState0(user,s);if(!user&&r==ERROR_SUCCESS){gamemenu::pad(s->Gamepad);padmap::apply(s->Gamepad);if(hideLeft)s->Gamepad.bLeftTrigger=0;}return r;}   // the pause menu takes the pad
+static DWORD WINAPI getState(DWORD user,XINPUT_STATE* s){DWORD r=getState0(user,s);if(!user)noteInput(r==ERROR_SUCCESS?&s->Gamepad:nullptr);if(!user&&r==ERROR_SUCCESS){gamemenu::pad(s->Gamepad);padmap::apply(s->Gamepad);if(hideLeft)s->Gamepad.bLeftTrigger=0;}return r;}   // the pause menu takes the pad
 static DWORD getState0(DWORD user,XINPUT_STATE* s){
  nGet++;
  if(user==0&&connected){EnterCriticalSection(&lock);s->Gamepad=state;LeaveCriticalSection(&lock);s->dwPacketNumber=packet;leftPull=s->Gamepad.bLeftTrigger;dpadLeft=s->Gamepad.wButtons&XINPUT_GAMEPAD_DPAD_LEFT;return ERROR_SUCCESS;}
@@ -240,9 +241,9 @@ static void patchImports(){
 static void otherPad(){static bool was=false;bool now=pulseNow()>0;if(!realSet||(!now&&!was))return;was=now;int l=motorL>>8,r=motorR>>8;mix(l,r);XINPUT_VIBRATION v{(WORD)std::min(65535.f,l*257*rumbleK()),(WORD)std::min(65535.f,r*257*rumbleK())};realSet(0,&v);}   // Xbox and other pads
 static DWORD WINAPI writer(void*){DWORD t0=GetTickCount();for(;;){if(motionOn)sampleMotion();if(connected)send();else otherPad();Sleep(16);
  if(GetTickCount()-t0>5000){t0=GetTickCount();char l[160];sprintf(l,"DS diag: connected=%d reads=%d getState=%d caps=%d writeFail=%d btn=%04x LX=%d hero=%d spd=%.1f gameRumblePeak=%d",(int)connected,nRead.exchange(0),nGet.exchange(0),nCaps.exchange(0),nWriteFail.exchange(0),state.wButtons,state.sThumbLX,(int)mo.valid,mo.speed,peakRumble.exchange(0));logLine(l);}}}
-static void start(int fx,int light){
+static void start(int fx,int light,bool native=true){
  static bool once=false;if(once)return;once=true;
  triggerFx=fx;lightbar=light;InitializeCriticalSection(&lock);
- patchImports();CreateThread(nullptr,0,worker,nullptr,0,nullptr);CreateThread(nullptr,0,writer,nullptr,0,nullptr);logLine("DualSense support armed");
+ patchImports();if(native)CreateThread(nullptr,0,worker,nullptr,0,nullptr);CreateThread(nullptr,0,writer,nullptr,0,nullptr);logLine("DualSense support armed");
 }
 }

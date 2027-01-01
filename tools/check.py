@@ -1,6 +1,6 @@
 """Compares a DLL you have built with the one from the released archive.
 
-    python tools/check.py out/wos9.dll WoS-City-1.0.zip
+    python tools/check.py out/wos9.dll WoS-City-1.1.zip
 
 The linker writes the time of the build into the file (header, export table and build id); only these bytes may differ.
 """

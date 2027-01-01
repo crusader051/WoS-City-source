@@ -7,7 +7,7 @@ static bool on=true;static void(*buzz)(int,int,int)=nullptr;static volatile bool
 static const DWORD WAITMS=80,PULSE=130;   // both sticks need not go down in the same instant
 static void apply(XINPUT_GAMEPAD& g){
  fog::glyphs::hand=g;WORD b=g.wButtons;const bool l=b&XINPUT_GAMEPAD_LEFT_THUMB,r=b&XINPUT_GAMEPAD_RIGHT_THUMB;pull=0;const int b2=g.bRightTrigger;
- if(b||g.bLeftTrigger>40||g.bRightTrigger>40||abs(g.sThumbLX)>9000||abs(g.sThumbLY)>9000||abs(g.sThumbRX)>9000||abs(g.sThumbRY)>9000)fog::glyphs::padAt=GetTickCount();
+ fog::glyphs::padActivity(g);
  if(!on){dodge=b&XINPUT_GAMEPAD_DPAD_LEFT;return;}
 {static WORD w0=0;static bool r0=false;WORD dn=b&~w0;bool rt=g.bRightTrigger>90;w0=b;BYTE* p=buzz?outline::player():nullptr;if(p){DWORD st=*(DWORD*)(p+0x244);   // what the hands do is felt at once
    if(dn&XINPUT_GAMEPAD_A&&st==1)buzz(50,95,60);if(dn&XINPUT_GAMEPAD_B)buzz(35,120,70);if(dn&XINPUT_GAMEPAD_Y)buzz(70,170,90);if(rt&&!r0&&st!=1&&st!=9)buzz(80,120,110);}r0=rt;}

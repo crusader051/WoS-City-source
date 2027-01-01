@@ -52,8 +52,9 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
 static bool engine(wchar_t* out){wchar_t base[MAX_PATH];if(!ExpandEnvironmentStringsW(L"%ProgramFiles(x86)%\\Microsoft\\EdgeWebView\\Application",base,MAX_PATH))return false;
  wchar_t q[MAX_PATH];swprintf(q,MAX_PATH,L"%ls\\*",base);WIN32_FIND_DATAW f;HANDLE h=FindFirstFileW(q,&f);unsigned long long best=0;if(h==INVALID_HANDLE_VALUE)return false;
  do{unsigned a,b,c,d;if(swscanf(f.cFileName,L"%u.%u.%u.%u",&a,&b,&c,&d)==4){unsigned long long v=((unsigned long long)a<<48)|((unsigned long long)(b&0xff)<<40)|((unsigned long long)(c&0xffffff)<<16)|(d&0xffff);wchar_t p[MAX_PATH];swprintf(p,MAX_PATH,L"%ls\\%ls\\EBWebView\\x86\\EmbeddedBrowserWebView.dll",base,f.cFileName);if(v>best&&GetFileAttributesW(p)!=~0u){best=v;wcscpy(out,p);}}}while(FindNextFileW(h,&f));FindClose(h);return best;}
+#include "portable.inc"
 static DWORD WINAPI run(void*){
- wchar_t p[MAX_PATH];if(!engine(p)){fail(10,0);return 0;}
+ wchar_t p[MAX_PATH];if(GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"wine_get_version")||!engine(p))return portable();
  HRESULT r=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);if(auto f=(void*(WINAPI*)(void*))GetProcAddress(GetModuleHandleA("user32"),"SetThreadDpiAwarenessContext"))f((void*)-4);
  WNDCLASSW c={};c.lpfnWndProc=proc;c.hInstance=self;c.lpszClassName=L"WoSMenu";c.hCursor=LoadCursorW(nullptr,(LPCWSTR)IDC_ARROW);RegisterClassW(&c);
  RECT g;GetClientRect(game,&g);host=CreateWindowExW(0,L"WoSMenu",L"",WS_CHILD|WS_CLIPCHILDREN,0,0,g.right,g.bottom,game,nullptr,self,nullptr);if(!host){fail(11,GetLastError());return 0;}

@@ -79,7 +79,7 @@ static void __fastcall toggle(BYTE* pi){
 #endif
  if(!enabled||!load()||sm3anim::pull::count()<11||!pi[0x530]||pi[0x531]||pi[0x532]||!stage()){if(mode==OFF)togReal(pi);return;}
  if(mode!=OFF)return;BYTE* e=*(BYTE**)(pi+8);if(!e||!((bool(__thiscall*)(BYTE*))(*(DWORD**)e)[0x130/4])(e))return;
- usePad=GetTickCount()-padAt<600||!padAt;mode=WANT;since=clk();}
+ usePad=fog::glyphs::dev()!=2;mode=WANT;since=clk();}
 static void tick(BYTE* pi,float){   // the game's own thread, once a step of the hero; stands still in menus and loading
  double t=clk();static double last=0;float dt=float(std::clamp(t-last,0.,.1));last=t;sense::guard(pi);if(!enabled)return;
  {static float lp[3];const float* h=(const float*)0x10F96E0;float v=dt>1e-4f?hypotf(h[0]-lp[0],h[2]-lp[2])/dt:0;memcpy(lp,h,12);if(v<80)spd+=(v-spd)*(1-expf(-dt/.06f));}
@@ -109,7 +109,7 @@ static void tick(BYTE* pi,float){   // the game's own thread, once a step of the
  double s=t-t0;
  if(mode==WON){const End& e=wins[lev];if(!(step&1)&&s>e.tear){step|=1;snd::play(TEAR,1);gripTo=1;}if(!(step&2)&&e.punch>0&&s>e.punch){step|=2;punch(lev==2,true,lev==2?1.55f:1.2f);}
   if(!(step&4)&&s>e.change){step|=4;worn=0;if(pi[0x530]){togReal(pi);if(pi[0x530])((void(__thiscall*)(BYTE*,float,bool))0x9a51a0)(pi,.333f,false);}burstAt=t;burst=0;spill=true;shake(1,1,.3f);kick=1;}
-  if(burst>=0){burst=float(t-burstAt);if(burst>.9f){burst=-1;grip=gripTo=0;}}if(s>sm3anim::pull::length(e.clip)-.35)end(pi,nullptr);return;}
+  if(burst>=0){burst=float(t-burstAt);if(burst>.9f){burst=-1;grip=gripTo=0;}}if((step&4)&&s>sm3anim::pull::length(e.clip)-.35)end(pi,nullptr);return;}
  if(lev&&!(step&8)&&s>1.2){step|=8;punch(lev==1,true,lev==2?1.6f:.9f);shake(1,1,.35f);}   // the suit throws him down: he lands on the right hand (hard) or on both (medium)
  for(int i=0;i<3;i++)if(!(step>>i&1)&&falls[lev][i]>0&&s>falls[lev][i]){step|=1<<i;snd::play(FALL1+(lev==1?(i+2)%3:i),1.f);}if(s>.9){gripTo=0;snd::loopG=0;}if(s>sm3anim::pull::length(fails[lev])-.35)end(pi,nullptr);}
 // ---- tendrils over the body: tubes along the surface, drawn right after the suit
@@ -229,8 +229,8 @@ struct Pen{Dev d;float k,al;
 static void prompt(Dev d,bool square){
  static double lt0=0;
  double t=clk();static double lt=0;float dt=float(std::clamp(t-lt,0.,.1));lt=t;bool open=mode==ROUND&&t>=askAt;cue+=((open?1.f:0.f)-cue)*(1-expf(-dt/(open?.03f:.07f)));if(!open&&cue<.02f)cue=0;if(cue<=0)return;static int shown=0;static float left=1;if(open){shown=ask;left=std::clamp(float((askEnd-t)/(askEnd-askAt)),0.f,1.f);}
- IDirect3DSurface9 *bb=nullptr,*rt=nullptr;if(FAILED(d->GetBackBuffer(0,0,D3DBACKBUFFER_TYPE_MONO,&bb)))return;D3DSURFACE_DESC sd;bb->GetDesc(&sd);float M[16];const float* h=(const float*)0x10F96E0;if(!cityViewProj(M)){bb->Release();return;}
- static float head[3]={};float p[3]={h[0],h[1]+.95f,h[2]};if(haveBones&&t-bonesAt<.2){at(0,5,0,.95f,.06f,p);p[1]=std::max(p[1]+.12f,h[1]+.62f);}{float e=t-lt0>.3?1:1-expf(-dt/.09f);for(int i=0;i<3;i++)p[i]=head[i]+=(p[i]-head[i])*e;lt0=t;}float q=M[12]*p[0]+M[13]*p[1]+M[14]*p[2]+M[15];if(q<.5f){bb->Release();return;}IDirect3DStateBlock9* st=nullptr;fog::Keep keep_;if(FAILED(d->CreateStateBlock(D3DSBT_ALL,&st))){bb->Release();return;}st->Capture();d->GetRenderTarget(0,&rt);D3DVIEWPORT9 old;d->GetViewport(&old);d->SetRenderTarget(0,bb);bool sc=SUCCEEDED(d->BeginScene());
+ IDirect3DSurface9 *bb=nullptr,*rt=nullptr;if(FAILED(d->GetBackBuffer(0,0,D3DBACKBUFFER_TYPE_MONO,&bb)))return;D3DSURFACE_DESC sd;bb->GetDesc(&sd);float M[16];const float* h=(const float*)0x10F96E0;bool project=cityViewProj(M);if(!project)memset(M,0,sizeof M);
+ static float head[3]={};float p[3]={h[0],h[1]+.95f,h[2]};if(haveBones&&t-bonesAt<.2){at(0,5,0,.95f,.06f,p);p[1]=std::max(p[1]+.12f,h[1]+.62f);}{float e=t-lt0>.3?1:1-expf(-dt/.09f);for(int i=0;i<3;i++)p[i]=head[i]+=(p[i]-head[i])*e;lt0=t;}float q=M[12]*p[0]+M[13]*p[1]+M[14]*p[2]+M[15];if(!(q>=.5f)){memset(M,0,sizeof M);M[7]=.35f;q=1;}IDirect3DStateBlock9* st=nullptr;fog::Keep keep_;if(FAILED(d->CreateStateBlock(D3DSBT_ALL,&st))){bb->Release();return;}st->Capture();d->GetRenderTarget(0,&rt);D3DVIEWPORT9 old;d->GetViewport(&old);d->SetRenderTarget(0,bb);bool sc=SUCCEEDED(d->BeginScene());
  sm3::common(d);d->SetVertexShader(nullptr);d->SetPixelShader(nullptr);d->SetTexture(0,nullptr);d->SetFVF(D3DFVF_XYZRHW|D3DFVF_DIFFUSE);d->SetRenderState(D3DRS_ALPHABLENDENABLE,1);d->SetRenderState(D3DRS_BLENDOP,D3DBLENDOP_ADD);d->SetRenderState(D3DRS_SRCBLEND,D3DBLEND_SRCALPHA);d->SetRenderState(D3DRS_DESTBLEND,D3DBLEND_INVSRCALPHA);
  d->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1);d->SetTextureStageState(0,D3DTSS_COLORARG1,D3DTA_DIFFUSE);d->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_SELECTARG1);d->SetTextureStageState(0,D3DTSS_ALPHAARG1,D3DTA_DIFFUSE);
  float k=sd.Height/1440.f,R=46*k*(1.3f-.3f*cue)*(1+.10f*pop),x=((M[0]*p[0]+M[1]*p[1]+M[2]*p[2]+M[3])/q*.5f+.5f)*sd.Width+bad*7*k*sinf((float)fmod(t,100.)*70),y=(.5f-(M[4]*p[0]+M[5]*p[1]+M[6]*p[2]+M[7])/q*.5f)*sd.Height-64*k;x=std::clamp(x,R*2,sd.Width-R*2);y=std::clamp(y,R*2,sd.Height-R*2);

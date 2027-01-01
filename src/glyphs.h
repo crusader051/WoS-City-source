@@ -3,8 +3,20 @@
 // The game draws its hints from four sheets, ui_buttons_flat_1..4 (known by their contents); a sheet of ours with the same cells is put in their place. Pictures: glyphs.bin (glyphs/make.py).
 namespace glyphs{
 static XINPUT_GAMEPAD hand={};static int forced=0;   // 0 by itself, 1 PlayStation, 2 Xbox, 3 keyboard
-static volatile DWORD padAt=0,keyAt=0;static bool dual=false;
-static int dev(){if(forced)return forced==1?1:forced==2?0:2;DWORD p=padAt,k=keyAt;if(!p&&!k)return dual?1:2;return !p||(k&&(int)(k-p)>0)?2:dual?1:0;}
+static bool dual=false;
+static volatile LONG lastInput=-1;
+static void padActivity(const XINPUT_GAMEPAD& g){
+ if(g.wButtons||g.bLeftTrigger>40||g.bRightTrigger>40||abs(g.sThumbLX)>9000||
+    abs(g.sThumbLY)>9000||abs(g.sThumbRX)>9000||abs(g.sThumbRY)>9000){
+  LONG input=dual?1:0;if(lastInput!=input)InterlockedExchange(&lastInput,input);
+ }
+}
+static void keySample(int vk,bool down){
+ static bool prev[256]={};
+ if(down&&!prev[vk])InterlockedExchange(&lastInput,2);
+ prev[vk]=down;
+}
+static int dev(){if(forced)return forced==1?1:forced==2?0:2;LONG v=lastInput;return v<0?(dual?1:2):(int)v;}
 static std::vector<BYTE> mem;static std::unordered_map<int,const BYTE*> pic;
 static bool load(){static int s=0;if(s)return s>0;s=-1;FILE* f=fopen("glyphs.bin","rb");if(!f){logLine("glyphs: no glyphs.bin");return false;}fseek(f,0,SEEK_END);long z=ftell(f);rewind(f);mem.resize(z>0?z:0);bool ok=z>8&&fread(mem.data(),1,z,f)==(size_t)z&&!memcmp(mem.data(),"GLY1",4);fclose(f);
  DWORD n=ok?*(DWORD*)&mem[4]:0;if(!ok||(size_t)z<8+n*4+n*65536ull){logLine("glyphs: bad glyphs.bin");return false;}for(DWORD i=0;i<n;i++)pic[*(int*)&mem[8+i*4]]=&mem[8+n*4+i*65536];s=1;logLine("glyphs: ready");return true;}
@@ -13,7 +25,12 @@ enum{X,Y,A,B,LS,RS,DPAD,START,BACK,LT,RT,LB,RB};
 static int key(int c){static const struct{int i,def;}K[]={{11,524},{12,302},{9,313},{10,300},{4,314},{18,526},{16,464},{-1,257},{13,289},{7,271},{8,525},{6,274},{5,272}};   // place in the game's own table of keys
  if(K[c].i<0)return K[c].def;BYTE* o=*(BYTE**)0x111374c;if(!o||!ds::readable(o+0x12c,76))return K[c].def;int v=((int*)(o+0x12c))[K[c].i];return v>256&&v<529?v:K[c].def;}
 // the hands moved to the keyboard or the mouse
-static void watch(){static DWORD nx=0;DWORD t=GetTickCount();if((int)(t-nx)<0)return;nx=t+60;DWORD p=0;GetWindowThreadProcessId(GetForegroundWindow(),&p);if(p!=GetCurrentProcessId())return;for(int k=1;k<0xc0;k++)if(k!=3&&(GetAsyncKeyState(k)&0x8000)){keyAt=t;return;}}
+static void watch(){static DWORD nx=0;DWORD t=GetTickCount();if((int)(t-nx)<0)return;nx=t+60;DWORD p=0;GetWindowThreadProcessId(GetForegroundWindow(),&p);if(p!=GetCurrentProcessId())return;// Ignore focus changes, key releases and held modifiers. A pad at rest
+ // stays the active device until a fresh keyboard / mouse button press.
+ for(int k=1;k<=0xe2;k++){
+  if(k==3||k==7||(k>=0x5b&&k<=0x5f)||(k>=0x88&&k<0xba)||(k>=0xc1&&k<=0xda))continue;
+  keySample(k,(GetAsyncKeyState(k)&0x8000)!=0);
+ }}
 static int id(int c,int dv,bool menu){if(dv<2)return dv*32+c;if(menu){static const int m[]={0,256+20,256+28,256+1,0,524,0,256+1,0,256+16,256+18,256+44,256+46};if(m[c])return m[c];}return key(c);}
 static IDirect3DTexture9* make(Dev d,const std::vector<DWORD>& p,int w){IDirect3DTexture9* t=nullptr;int n=0;for(int q=w;q>4;q>>=1)n++;if(FAILED(d->CreateTexture(w,w,n,0,D3DFMT_A8R8G8B8,D3DPOOL_MANAGED,&t,nullptr)))return nullptr;std::vector<DWORD> a=p;
  for(int l=0;l<n;l++,w>>=1){D3DLOCKED_RECT r;if(FAILED(t->LockRect(l,&r,nullptr,0))){t->Release();return nullptr;}for(int y=0;y<w;y++)memcpy((BYTE*)r.pBits+y*r.Pitch,&a[y*w],w*4);t->UnlockRect(l);

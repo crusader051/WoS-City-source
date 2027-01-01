@@ -39,7 +39,7 @@ static void init(){
 // "fake ped" sprites begin; retail keeps real people within 60 m (42 max), so sprites show up right across the street.
 // Traffic spawns in a ring of 100..600 m but is drawn only to 280 m, so cars visibly pop in 100-150 m away while flying.
 // We keep our values on top of whatever the script asks for, but a script that turns people off (0) still wins.
-static float pedR=85,fakeFrom=70,animR=36,carMin=160,carDraw=1500,traffic=.6f;static int maxPeds=170,crowd=30;static float fullR=200;static int fullCars=30;
+static float pedR=85,fakeFrom=70,animR=36,carMin=160,carDraw=1500,traffic=.13f;static int maxPeds=170,crowd=30;static float fullR=80;
 struct Kept{float want,ours;};static bool exact=false;   // lab: range.txt values are applied exactly (also below the script value)
 static void keepF(unsigned a,float target,Kept& k,bool atLeast){
  volatile float* p=(volatile float*)a;float v=*p;
@@ -120,8 +120,8 @@ static void tick(){
   CloseHandle(CreateThread(nullptr,0,mixThread,nullptr,0,nullptr));}
  static bool cfg=false;if(!cfg){cfg=true;
   pedR=(float)GetPrivateProfileIntA("Video","PedRange",85,ini);maxPeds=GetPrivateProfileIntA("Video","MaxPeds",170,ini);
-  fakeFrom=(float)GetPrivateProfileIntA("Video","PedSpritesFrom",45,ini);animR=(float)GetPrivateProfileIntA("Video","PedFullAnim",36,ini);crowd=GetPrivateProfileIntA("Video","CrowdDensity",60,ini);traffic=GetPrivateProfileIntA("Video","TrafficDensity",60,ini)/100.f;carMin=(float)GetPrivateProfileIntA("Video","CarSpawnMin",160,ini);carDraw=(float)GetPrivateProfileIntA("Video","CarDraw",1500,ini);
-  fullR=(float)GetPrivateProfileIntA("Video","FullCarRange",200,ini);fullCars=std::max(12,std::min((int)GetPrivateProfileIntA("Video","FullCars",30,ini),40));
+  fakeFrom=(float)GetPrivateProfileIntA("Video","PedSpritesFrom",45,ini);animR=(float)GetPrivateProfileIntA("Video","PedFullAnim",36,ini);crowd=GetPrivateProfileIntA("Video","CrowdDensity",60,ini);traffic=std::clamp((int)GetPrivateProfileIntA("Video","TrafficDensity",13,ini),0,120)/100.f;carMin=(float)GetPrivateProfileIntA("Video","CarSpawnMin",160,ini);carDraw=(float)GetPrivateProfileIntA("Video","CarDraw",1500,ini);
+  fullR=(float)std::clamp((int)GetPrivateProfileIntA("Video","FullCarRange",80,ini),0,200);
   farR=(float)GetPrivateProfileIntA("Video","TrafficRange",1500,ini);farCars=GetPrivateProfileIntA("Video","TrafficCars",1900,ini);spriteLow=(float)GetPrivateProfileIntA("Video","CrowdRange",450,ini);spriteHigh=(float)GetPrivateProfileIntA("Video","CrowdRangeHigh",450,ini);fakes=GetPrivateProfileIntA("Video","CrowdMax",2500,ini);
   char b[128];sprintf(b,"range: peds 3D to %.0f m (max %d), sprites from %.0f m, cars spawn from %.0f m, drawn to %.0f m",pedR,maxPeds,fakeFrom,carMin,carDraw);logLine(b);}
  {static DWORD nx=0;if(GetTickCount()-nx>1000){nx=GetTickCount();if(FILE* f=fopen("range.txt","r")){float a,c,e;int m;float g=fakeFrom,tr=traffic;int cr=crowd;float fr=farR,sl=spriteLow,sh=spriteHigh;int fc=farCars,fp=fakes;float an=animR;if(fscanf(f,"%f %d %f %f %f %d %f %f %d %f %f %d %f",&a,&m,&c,&e,&g,&cr,&tr,&fr,&fc,&sl,&sh,&fp,&an)>=4&&((fakes=fp,animR=an,farR=fr,farCars=fc,spriteLow=sl,spriteHigh=sh),true)&&(a!=pedR||m!=maxPeds||c!=carMin||e!=carDraw||g!=fakeFrom||cr!=crowd||tr!=traffic)){pedR=a;maxPeds=m;carMin=c;carDraw=e;fakeFrom=g;crowd=cr;traffic=tr;exact=true;char b[128];sprintf(b,"range: test %.0f %d %.0f %.0f %.0f crowd %d traffic %.2f",a,m,c,e,g,cr,tr);logLine(b);}fclose(f);}}}
@@ -137,7 +137,10 @@ static void tick(){
   {static int cw=12,co=-1;keepI(0xe770b8,crowd,cw,co);}   // crowd fill per cell: more people on the pavements (both sprites and real ones they turn into)
  }
  if(carDraw>0){
-  {static Kept full{6400,-1};static int cw=12,co=-1;keepF(0xfc7a18,fullR*fullR,full,true);keepI(0xfc7a3c,fullCars,cw,co);}   // full detailed cars: retail 12 within 80 m; the list is linked, code walks at most 128
+  // Keep the native full-vehicle budget, including lower mission limits.
+  // At 30 cars the prologue used 120 traffic wheels + 84 scripted wheels
+  // from a 200-entry rbc_wheel pool. Far rail cars have a separate budget.
+  {static Kept full{6400,-1};keepF(0xfc7a18,fullR*fullR,full,true);}
   static Kept draw{40000,-1},spawnMin{10000,-1};static Kept dens{.125f,-1};
   keepF(0xfc7a38,traffic,dens,true);                         // traffic density (scripts set .125; 0 in missions stays 0)
   keepF(0xfc7a30,carDraw*carDraw,draw,true);                 // traffic drawn to this distance

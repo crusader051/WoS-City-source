@@ -14,6 +14,7 @@ static void camFrame(){
   if(FILE* f=fopen("cam.txt","r")){float a[7];int n=fscanf(f,"%f %f %f %f %f %f %f",a,a+1,a+2,a+3,a+4,a+5,a+6);if(n>=6){restZ=a[0];restX=a[1];fastZ=a[2];fastX=a[3];tIn=a[4];tOut=a[5];}if(n==7)runZ=a[6];fclose(f);}}
   if(1){static double fxT=0;if(tn>fxT){fxT=tn+.5;fxK=0;if(FILE* f=fopen("speedfx.txt","r")){float a;if(fscanf(f,"%f",&a)==1)fxK=std::clamp(a,0.f,2.f);fclose(f);}}}
  // the game's camera this frame (before our move), for next frame's hero search
+ const bool haveShotMatrix=smap::rawCityOK;
  if(smap::rawCityOK){const float* R=smap::rawCity;float sx=sqrtf(R[0]*R[0]+R[1]*R[1]+R[2]*R[2]),sy=sqrtf(R[4]*R[4]+R[5]*R[5]+R[6]*R[6]);
   if(sx>1e-4f&&sy>1e-4f){for(int k=0;k<3;k++)cam::eye[k]=-(R[k]/sx*R[3]/sx+R[4+k]/sy*R[7]/sy+R[12+k]*R[15]);cam::eyeOK=true;}}
  float hd=smap::heroD;float hp[3]={smap::heroP[0],smap::heroP[1],smap::heroP[2]};smap::heroD=1e9f;smap::rawCityOK=false;
@@ -71,8 +72,24 @@ static void camFrame(){
   grade::shakeX=pk*(.6f*sinf(q*37.f)+.4f*sinf(q*61.f+1.f));grade::shakeY=pk*(.6f*sinf(q*43.f+2.f)+.4f*sinf(q*71.f));}
  float k=1-heroFar;tz*=k;tx*=k;ty*=k;
  if(off){tz=tx=ty=0;}
+ // He's Back: the opening low-angle take passes through the hero's space.
+ // Identify its stationary actor mark AND the native camera track. Coordinates
+ // and normalized direction are independent of resolution, FOV and loading time.
+ static bool firstTake=false;
+ static float prior[3]={};
+ if(firstTake)memcpy(cam::t,prior,sizeof prior);
+ if(haveShotMatrix && area.State==MEM_COMMIT && !(area.Protect&(PAGE_GUARD|PAGE_NOACCESS))){
+  const float* m=smap::rawCity;
+  const float rw=hypotf(m[0],m[2]);
+  const bool mark=fabsf(player[0]+1073.99f)<.08f && fabsf(player[1]-.81f)<.08f && fabsf(player[2]-458.05f)<.08f;
+  const bool low=mark && m[13]>.85f && rw>.001f && m[0]>.89f*rw && m[14]>.28f && m[14]<.45f && m[12]>-.23f && m[12]<.01f;
+  const bool start=low && fabsf(m[2]/rw-.051f)<.017f && fabsf(m[12]+.034f)<.015f && fabsf(m[14]-.362f)<.014f;
+  firstTake=low && (firstTake||start);
+ }
  auto ease=[&](float& v,float target,float tc){v+=(target-v)*(1-expf(-dt/tc));};
  ease(cam::t[2],tz,tz<cam::t[2]?tOut:tIn);ease(cam::t[0],tx,.8f);ease(cam::t[1],ty,.8f);
+ if(flightcam::scripted)cam::t[0]=cam::t[1]=cam::t[2]=0;
+ if(firstTake){memcpy(prior,cam::t,sizeof prior);cam::t[0]=cam::t[1]=cam::t[2]=0;}
  static float pulse=1;
  static bool airArmed=true;
  if(spd<13.f)airArmed=true;

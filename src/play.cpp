@@ -269,7 +269,7 @@ static HRESULT WINAPI create(IDirect3D9* api,UINT n,D3DDEVTYPE type,HWND h,DWORD
   if(readOpt("NativeFog",1,1)){fog::desat=readOpt("FogNeutral",1,1);bind(active,91,fog::cvs,fog::oCVS);bind(active,92,fog::svs,fog::oSVS);bind(active,94,fog::vc,fog::oVC);bind(active,106,fog::cps,fog::oCPS);bind(active,107,fog::sps,fog::oSPS);bind(active,109,fog::pc,fog::oPC);bind(active,82,fog::dip,fog::oDIP);bind(active,81,fog::dp,fog::oDP);fog::hudring::on=readOpt("Hud",1,1);if(fog::hudring::on)bind(active,83,fog::hudring::dup,fog::hudring::oDUP);CreateThread(nullptr,0,fog::dumper,nullptr,0,nullptr);logLine("fog hooks on");}
   if(bind(active,16,reset,resetDevice)&&bind(active,17,flip,present))logLine("Device ready");
   swing::install();rail::install();flightcam::install();sm3anim::install();
-  smap::quality=readOpt("ShadowQuality",2,2);smap::setRT=baseTarget;fog::hudring::setRT=baseTarget;fog::marks::vpFn=cityViewProj;fog::marks::viewFn=[](float* o){o[0]=lastVP._14;o[1]=lastVP._24;o[2]=lastVP._34;};fog::gametext::old=readOpt("OldText",0,1)!=0;fog::marks::compassOn=readOpt("Compass",1,1)!=0;fog::gametext::setLang(readOpt("Language",0,1));fog::hudring::setDS=baseDepth;smap::setDS=baseDepth;fog::shadowCapture=smap::capture;fog::outlineSeen=outlineSee;outline::install();shadowLost=smap::lost;
+  smap::quality=readOpt("ShadowQuality",2,2);smap::setRT=baseTarget;fog::hudring::setRT=baseTarget;fog::marks::vpFn=cityViewProj;fog::marks::viewFn=[](float* o){o[0]=lastVP._14;o[1]=lastVP._24;o[2]=lastVP._34;};fog::gametext::old=readOpt("OldText",0,1)!=0;fog::marks::compassOn=readOpt("Compass",1,1)!=0;fog::gametext::setLang(readOpt("Language",1,1));fog::hudring::setDS=baseDepth;smap::setDS=baseDepth;fog::shadowCapture=smap::capture;fog::outlineSeen=outlineSee;outline::install();shadowLost=smap::lost;
   if(two)rq::install(active);
  }return hr;
 }
@@ -305,7 +305,7 @@ extern "C" __declspec(dllexport) IDirect3D9* WINAPI ModernCreate9(UINT ver){
  lat=readOpt("Latency",0,3);cap=readOpt("LimitIndex",2,9);hud=readOpt("Stats",0,1);lod=readOpt("DetailIndex",0,2);
  if(lab){cap=5;hud=0;}
  motionBlurK=std::clamp((int)GetPrivateProfileIntA("Video","MotionBlur",100,ini),0,200)*.01f;fog::suitK[0]=(GetPrivateProfileIntA("Video","SuitGloss",100,ini)%201)*.01f;fog::suitK[1]=fog::suitK[0]*.75f;
- grade::on=readOpt("Grade",1,1);sky::on=readOpt("NewSky",1,1);if(readOpt("DevoptDump",1,1))devopt::start();ds::motionOn=readOpt("TriggerMotion",1,1);if(readOpt("DualSense",1,1))ds::start(readOpt("TriggerFx",1,1),readOpt("Lightbar",1,1));
+ grade::on=readOpt("Grade",1,1);sky::on=readOpt("NewSky",1,1);if(readOpt("DevoptDump",1,1))devopt::start();ds::motionOn=readOpt("TriggerMotion",1,1);ds::start(readOpt("TriggerFx",1,1),readOpt("Lightbar",1,1),readOpt("DualSense",1,1)!=0);
  vulkan=vk&&!GetEnvironmentVariableA("WOS_NATIVE",nullptr,0);
  if(vulkan){
   char cfg[512];sprintf(cfg,"d3d9.samplerAnisotropy = %d; d3d9.presentInterval = %d; d3d9.maxFrameLatency = %d; d3d9.samplerLodBias = %.2f",filters[af],vs-1,lat,-.25*lod);
@@ -327,3 +327,5 @@ extern "C" __declspec(dllexport) IDirect3D9* WINAPI ModernCreate9(UINT ver){
 
 
 
+
+namespace ds {static void noteInput(const XINPUT_GAMEPAD* g){fog::glyphs::dual=connected;if(g)fog::glyphs::padActivity(*g);else {suitgame::padNow=0;InterlockedCompareExchange(&fog::glyphs::lastInput,2,0);InterlockedCompareExchange(&fog::glyphs::lastInput,2,1);}}}

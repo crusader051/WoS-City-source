@@ -3,7 +3,7 @@
 //  %LOCALAPPDATA%\Activision\Spider-Man Web of Shadows\Config.xml (the game: size, shadows, particles, mouse, keys).
 // Options for tests: --root <game dir with image\pc> --config <Config.xml> --selftest <dir for pictures>
 using System;using System.Collections.Generic;using System.Diagnostics;using System.Globalization;using System.IO;using System.Linq;using System.Reflection;using System.Runtime.InteropServices;using System.Text;using System.Windows;using System.Windows.Controls;using System.Windows.Input;using System.Windows.Markup;using System.Windows.Media;using System.Windows.Media.Animation;using System.Windows.Media.Imaging;using System.Windows.Shapes;using Path=System.IO.Path;using System.Xml;
-[assembly:AssemblyTitle("Web of Shadows")][assembly:AssemblyProduct("Web of Shadows")][assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyTitle("Web of Shadows")][assembly:AssemblyProduct("Web of Shadows")][assembly:AssemblyVersion("1.1.1.0")]
 class Opt{public string Name,Hint;public string[] Vals;public int Min,Max;public string Unit;public bool Key;public Func<int> Get;public Action<int> Put;}
 static class Store{
  [DllImport("kernel32",CharSet=CharSet.Unicode)]static extern uint GetPrivateProfileInt(string s,string k,int d,string f);
@@ -37,7 +37,7 @@ class Launcher:Window{
  static readonly Dictionary<string,string> En=Words();static bool english;
  static Dictionary<string,string> Words(){var d=new Dictionary<string,string>();using(var q=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("en.txt"),Encoding.UTF8)){string l;while((l=q.ReadLine())!=null){int i=l.IndexOf('=');if(i>0)d[l.Substring(0,i)]=l.Substring(i+1);}}return d;}
  static string Tr(string t){string v;if(!english||t==null)return t;if(En.TryGetValue(t,out v))return v;return t.EndsWith(" м")?t.Substring(0,t.Length-1)+"m":t;}
- void Relang(){F<Button>("PlayBtn").Content=F<Button>("PlaySmall").Content=Tr("Играть");F<Button>("B0").Content=Tr("Настройки");F<Button>("B3").Content=Tr("Управление");F<Button>("B4").Content=Tr("Геймпад");
+ void Relang(){F<Button>("PlayBtn").Content=F<Button>("PlaySmall").Content=Tr("Играть");F<Button>("B0").Content=Tr("Настройки");F<Button>("B3").Content=Tr("Управление");F<Button>("B4").Content=Tr("Геймпад");F<Button>("UpdateBtn").Content=english?"Update":"Обновить";ShowGameFolder();
   var tabs=F<StackPanel>("Tabs").Children;for(int i=0;i<tabs.Count;i++)((Button)tabs[i]).Content=Tr(i<Cats.Length?Cats[i]:"Назад");
   System.Windows.Automation.AutomationProperties.SetName(F<Button>("Min"),Tr("Свернуть"));System.Windows.Automation.AutomationProperties.SetName(F<Button>("Close"),Tr("Закрыть"));}
  static readonly string[] Cats={"Экран","Графика","Город","Управление","Геймпад","Эффекты"};
@@ -61,9 +61,9 @@ class Launcher:Window{
  // one switch for the heavy things (gamemenu.h has the same table)
  static readonly string[] PK="ObjectRange ShadowQuality CornerShade Rooms CrowdDensity TrafficDensity MaxPeds CrowdRange CrowdRangeHigh TrafficRange CarDraw TrafficCars".Split(' ');
  static readonly int[][] PV={new[]{0,0,0,0,35,35,50,200,200,500,500,700},new[]{1,1,100,1,60,60,100,300,300,1000,1000,1300},new[]{2,2,100,1,60,60,170,450,450,1500,1500,1900}};
- static int Preset(){for(int q=0;q<3;q++)if(PK.Select((k,i)=>Store.I(k,PV[2][i])==PV[q][i]).All(b=>b))return q;return 3;}
+ static int Preset(){for(int q=0;q<3;q++)if(PK.Select((k,i)=>Store.I(k,k=="TrafficDensity"?13:PV[2][i])==PV[q][i]).All(b=>b))return q;return 3;}
  void Build(){
-  Pick(0,"Язык",new[]{"Русский","English"},()=>Store.I("Language",0),v=>{Store.I("Language",0,v);english=v==1;Relang();Show(cat);},"Язык игры, меню и подписей. Озвучка остаётся прежней");
+  Pick(0,"Язык",new[]{"Русский","English"},()=>Store.I("Language",1),v=>{Store.I("Language",0,v);english=v==1;Relang();Show(cat);},"Язык игры, меню и подписей. Озвучка остаётся прежней");
   IniPick(0,"Режим экрана","Display",1,"Полный экран|Без рамки|Окно");
   int[] W,H;Sizes(out W,out H);
   Pick(0,"Разрешение",W.Select((w,i)=>w+" × "+H[i]).ToArray(),()=>Near(W.Select((w,i)=>w*10000+H[i]).ToArray(),Store.X("VideoW")*10000+Store.X("VideoH")),i=>Store.X("VideoW",W[i],"VideoH",H[i],"VideoDesiredW",0,"VideoDesiredH",0),"Ниже разрешение, меньше работы видеокарте");
@@ -86,7 +86,7 @@ class Launcher:Window{
   IniSw(1,"Комнаты в окнах","Rooms",1);
 
   IniNum(2,"Люди","CrowdDensity",60,0,120,"Сколько людей на улицах. Обычно 60%");
-  IniNum(2,"Машины","TrafficDensity",60,0,120,"Сколько машин на дорогах. Обычно 60%");
+  IniNum(2,"Машины","TrafficDensity",13,0,120,"Сколько машин на дорогах. Обычно 13%");
   int[] P={200,300,450},T={500,1000,1500},N={700,1300,1900};
   Pick(2,"Толпа видна до",P.Select(v=>v+" м").ToArray(),()=>Near(P,Store.I("CrowdRange",450)),i=>{Store.I("CrowdRange",0,P[i]);Store.I("CrowdRangeHigh",0,P[i]);});
   Pick(2,"Машины видны до",T.Select(v=>v+" м").ToArray(),()=>Near(T,Store.I("TrafficRange",1500)),i=>{Store.I("TrafficRange",0,T[i]);Store.I("CarDraw",0,T[i]);Store.I("TrafficCars",0,N[i]);});
@@ -170,7 +170,7 @@ class Launcher:Window{
  static readonly Color Ink=Color.FromRgb(23,24,28);
  static void Tint(Button b,double k){var br=b.Foreground as SolidColorBrush;var c=Ease.Mix(Colors.White,Ink,k);if(br==null||br.IsFrozen){b.Foreground=new SolidColorBrush(c);return;}if(br.Color!=c)br.Color=c;}
  void MakeFx(){
-  MakeTabs();Relang();homeB=new[]{F<Button>("PlayBtn"),F<Button>("B0"),F<Button>("B3"),F<Button>("B4")};var hf=F<Canvas>("HomeFx");var sf=F<Canvas>("SetFx");
+  MakeTabs();Relang();homeB=new[]{F<Button>("PlayBtn"),F<Button>("B0"),F<Button>("B3"),F<Button>("B4"),F<Button>("UpdateBtn")};var hf=F<Canvas>("HomeFx");var sf=F<Canvas>("SetFx");
   foreach(var b in homeB){plates.Add(new Slab(hf,new SolidColorBrush(Color.FromArgb(34,255,255,255)),-13.45,60));var bb=b;b.MouseEnter+=(q,e)=>overHome=bb;b.MouseLeave+=(q,e)=>{if(overHome==bb)overHome=null;};b.GotKeyboardFocus+=(q,e)=>{if(e.KeyboardDevice.IsKeyDown(Key.Tab))overHome=bb;};}
   litGlow=new Slab(hf,new SolidColorBrush(Color.FromRgb(255,96,80)),-13.45,9);litGlow.R.Effect=new System.Windows.Media.Effects.BlurEffect{Radius=46,RenderingBias=System.Windows.Media.Effects.RenderingBias.Performance};
   var sheen=new LinearGradientBrush(Colors.White,Color.FromRgb(226,226,232),90);sheen.Freeze();lit=new Slab(hf,sheen,-13.45,13);
@@ -186,7 +186,7 @@ class Launcher:Window{
   F<Ellipse>("EyeB").Opacity=.45+.35*Math.Sin(time*1.1);F<Ellipse>("EyeR").Opacity=.45+.35*Math.Sin(time*1.1+2.4);
   F<TranslateTransform>("Shine").X=-300+(time%7)/2.2*1100;sparks.Tick(dt);
   if(F<Grid>("Home").Visibility==Visibility.Visible){var on=overHome??homeB[0];
-   for(int i=0;i<4;i++){var r=Box(homeB[i],F<Canvas>("HomeFx"));if(r.Width<=0)return;plates[i].To(r.X,0,r.Width,92,1);plates[i].Tick(dt);
+   for(int i=0;i<homeB.Length;i++){var r=Box(homeB[i],F<Canvas>("HomeFx"));if(r.Width<=0)return;plates[i].To(r.X,0,r.Width,92,1);plates[i].Tick(dt);
     if(homeB[i]==on){double g=overHome!=null?4:0;lit.To(r.X-g,-g,r.Width+2*g,92+2*g,1);litGlow.To(r.X-4,2,r.Width+8,96,overHome!=null?.75:.4+.12*Math.Sin(time*1.6));}}
    lit.Tick(dt);litGlow.Tick(dt);foreach(var b in homeB){var r=Box(b,F<Canvas>("HomeFx"));Tint(b,lit.Cover(r.X+r.Width*.25,r.Width*.5));}}
   if(cat>=0){var fx=F<Canvas>("SetFx");var tabs=F<StackPanel>("Tabs").Children;bool over=false;
@@ -197,14 +197,36 @@ class Launcher:Window{
  double intro=0;
  int frames;long lastFilm;void OnFrame(object q,EventArgs e){frames++;double t=clock.Elapsed.TotalSeconds,dt=Math.Min(.05,t-lastT);if(dt<.004)return;lastT=t;if(WindowState==WindowState.Minimized)return;intro*=Math.Exp(-dt*5);Tick(dt);}
  void Intro(){intro=1;ui.Opacity=0;ui.BeginAnimation(OpacityProperty,Ease.D(1,450));var h=F<Grid>("Home");var m=new TranslateTransform(0,26);h.RenderTransform=m;m.BeginAnimation(TranslateTransform.YProperty,Ease.D(0,650,120));CompositionTarget.Rendering+=OnFrame;}
- bool leaving;void Leave(){if(leaving)return;leaving=true;var a=Ease.D(0,320);a.Completed+=(q,e)=>{CompositionTarget.Rendering-=OnFrame;Close();};ui.BeginAnimation(OpacityProperty,a);}
+ static string FolderPref{get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"WoSCity","selected-game-v2.txt");}}
+ static string ReadGameFolder(){try{if(File.Exists(FolderPref)){string path=File.ReadAllText(FolderPref).Trim();if(Path.IsPathRooted(path)&&File.Exists(Path.Combine(path,Exe)))return path;}}catch{}return null;}
+ static string ChooseGameFolder(string initial){
+  var pick=new Microsoft.Win32.OpenFileDialog{Title="Select Spider-Man Web of Shadows.exe",Filter="Web of Shadows game|Spider-Man Web of Shadows.exe",CheckFileExists=true,Multiselect=false};
+  if(Directory.Exists(initial))pick.InitialDirectory=initial;
+  if(pick.ShowDialog()!=true)return null;if(!String.Equals(Path.GetFileName(pick.FileName),Exe,StringComparison.OrdinalIgnoreCase))return null;
+  return Path.GetDirectoryName(pick.FileName);
+ }
+ static void SaveGameFolder(string pc){try{Directory.CreateDirectory(Path.GetDirectoryName(FolderPref));File.WriteAllText(FolderPref,pc);}catch{}}
+ void ShowGameFolder(){F<TextBlock>("SelectedGameFolder").Text=(english?"Game folder: ":"Папка игры: ")+Store.Pc;F<TextBlock>("SelectedGameFolder").ToolTip=Store.Pc;F<Button>("ChangeGameFolder").Content=english?"Change folder":"Сменить папку";}
+ void ChooseAnotherGame(){if(updating)return;string p=ChooseGameFolder(Store.Pc);if(p==null)return;Store.Pc=p;SaveGameFolder(p);english=Store.I("Language",1)==1;Relang();ShowGameFolder();updateMessage="";Say(Rest());}
+ bool updating; string updateMessage="";
+ void UpdateStatus(string text){updateMessage=text;Say(text);}
+ void StartUpdate(){
+  if(updating)return;
+  if(Running()){UpdateStatus(english?"Close the game before updating.":"Закрой игру перед обновлением.");return;}
+  updating=true;foreach(string n in new[]{"UpdateBtn","PlayBtn","PlaySmall","B0","B3","B4","ChangeGameFolder"})F<Button>(n).IsEnabled=false;
+  UpdateStatus(english?"Checking GitHub releases...":"Проверяю релизы GitHub...");
+  string pc=Store.Pc; var worker=System.Threading.Tasks.Task.Factory.StartNew(()=>{try{return UpdateEngine.Run(pc,Running,s=>Dispatcher.BeginInvoke(new Action(()=>UpdateStatus(s))));}catch(Exception ex){return (english?"Update failed: ":"Ошибка обновления: ")+ex.Message;}});
+  worker.ContinueWith(t=>Dispatcher.BeginInvoke(new Action(()=>{updating=false;foreach(string n in new[]{"UpdateBtn","PlayBtn","PlaySmall","B0","B3","B4","ChangeGameFolder"})F<Button>(n).IsEnabled=true;F<Button>("UpdateBtn").Content=english?"Update":"Обновить";ShowGameFolder();UpdateStatus(t.IsFaulted?"Update failed.":t.Result);})));
+ }
+
+ bool leaving;void Leave(){if(updating||leaving)return;leaving=true;var a=Ease.D(0,320);a.Completed+=(q,e)=>{CompositionTarget.Rendering-=OnFrame;Close();};ui.BeginAnimation(OpacityProperty,a);}
  // ---- start
  static bool Running(){string me=Path.Combine(Store.Pc,Exe);foreach(var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Exe))){try{if(string.Equals(p.MainModule.FileName,me,StringComparison.OrdinalIgnoreCase))return true;}catch(Exception){return true;}}return false;}
- bool Play(){
+ bool Play(){if(updating)return false;
   if(Running()){Say("Игра уже запущена");return false;}
   string f=Path.Combine(Store.Pc,Exe);if(!File.Exists(f)){Say(Tr("Не нашёл игру: ")+f);return false;}
   string no=Setup.Install(f);if(no!=null){MessageBox.Show(this,Tr(no),"Web of Shadows",MessageBoxButton.OK,MessageBoxImage.Warning);return false;}
-  try{if(!File.Exists(Store.Config))Store.X("Version",7);Process.Start(new ProcessStartInfo(f){WorkingDirectory=Store.Pc,UseShellExecute=false});return true;}catch(Exception x){Say(Tr("Игра не запустилась: ")+x.Message);return false;}}
+  try{if(!File.Exists(Store.Config))Store.X("Version",7);Process.Start(new ProcessStartInfo(f){WorkingDirectory=Store.Pc,UseShellExecute=false});return true;}catch(System.ComponentModel.Win32Exception win){Say(win.NativeErrorCode==740?(english?"Windows requires elevation for the game (740). Check its compatibility settings and the installation folder. No elevation was requested.":"Windows требует повышения прав для игры (740). Проверьте параметры совместимости и папку установки. Лаунчер не запрашивал повышения прав."):win.Message);return false;}catch(Exception x){Say(Tr("Игра не запустилась: ")+x.Message);return false;}}
  static Stream Res(string n){return Assembly.GetExecutingAssembly().GetManifestResourceStream(n);}
  static BitmapSource Pic(string n){var b=new BitmapImage();b.BeginInit();b.CacheOption=BitmapCacheOption.OnLoad;b.StreamSource=Res(n);b.EndInit();b.Freeze();return b;}
  Launcher(){
@@ -212,11 +234,11 @@ class Launcher:Window{
   using(var s=Res("ui.xaml"))ui=(Grid)XamlReader.Load(s);Icon=BitmapFrame.Create(Res("app.ico"),BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
   F<Image>("Black").Source=Pic("black.png");F<Image>("Red").Source=Pic("red.png");Content=ui;
   double k=Math.Min(1,Math.Min(SystemParameters.WorkArea.Width/1200,SystemParameters.WorkArea.Height/675));if(k<1)ui.LayoutTransform=new ScaleTransform(k,k);
-  english=Store.I("Language",0)==1;Build();F<Grid>("Banner").MouseLeftButtonDown+=(q,e)=>{if(e.ButtonState==MouseButtonState.Pressed)DragMove();};
+  english=Store.I("Language",1)==1;Build();F<Grid>("Banner").MouseLeftButtonDown+=(q,e)=>{if(e.ButtonState==MouseButtonState.Pressed)DragMove();};
   RoutedEventHandler play=(q,e)=>{if(Play())Leave();};F<Button>("PlayBtn").Click+=play;F<Button>("PlaySmall").Click+=play;
-  F<Button>("B0").Click+=(q,e)=>Show(0);F<Button>("B3").Click+=(q,e)=>Show(3);F<Button>("B4").Click+=(q,e)=>Show(4);
+  F<Button>("B0").Click+=(q,e)=>Show(0);F<Button>("B3").Click+=(q,e)=>Show(3);F<Button>("B4").Click+=(q,e)=>Show(4);F<Button>("UpdateBtn").Click+=(q,e)=>StartUpdate();F<Button>("ChangeGameFolder").Click+=(q,e)=>ChooseAnotherGame();Closing+=(q,e)=>{if(updating)e.Cancel=true;};
   F<Button>("Min").Click+=(q,e)=>WindowState=WindowState.Minimized;F<Button>("Close").Click+=(q,e)=>Leave();MakeFx();Loaded+=(q,e)=>Intro();
-  Activated+=(q,e)=>{if(wait==null)Say(Rest());};Say(Rest());}
+  Activated+=(q,e)=>{if(wait==null&&!updating)Say(String.IsNullOrEmpty(updateMessage)?Rest():updateMessage);};Say(Rest());}
  // ---- self test: no window, pictures of every page, every option changed and read back
  void SelfTest(string dir){
   still=true;Content=null;var log=new StringBuilder();Action<string> shot=n=>{ui.Measure(new Size(1200,675));ui.Arrange(new Rect(0,0,1200,675));ui.UpdateLayout();Tick(5);Tick(5);ui.UpdateLayout();var r=new RenderTargetBitmap(1200,675,96,96,PixelFormats.Pbgra32);r.Render(ui);var p=new PngBitmapEncoder();p.Frames.Add(BitmapFrame.Create(r));using(var f=File.Create(Path.Combine(dir,n+".png")))p.Save(f);};
@@ -239,10 +261,14 @@ class Launcher:Window{
  [STAThread]static int Main(string[] a){
   Func<string,string> arg=n=>{int i=Array.IndexOf(a,n);return i>=0&&i+1<a.Length?a[i+1]:null;};
   string me=AppDomain.CurrentDomain.BaseDirectory,root=arg("--root")??me;Store.Pc=File.Exists(Path.Combine(root,Exe))?root:Path.Combine(root,"image","pc");
+  if(arg("--root")==null&&Array.IndexOf(a,"--install")<0&&Array.IndexOf(a,"--remove")<0){
+   string saved=ReadGameFolder();if(saved!=null)Store.Pc=saved;
+   else{string chosen=ChooseGameFolder(Store.Pc);if(chosen==null)return 0;Store.Pc=chosen;SaveGameFolder(chosen);}
+  }
   Store.Config=arg("--config")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Activision","Spider-Man Web of Shadows","Config.xml");
-  if(File.Exists(Path.Combine(Store.Pc,Exe))&&Store.I("Language",-1)<0&&!File.Exists(Path.Combine(Store.Pc,"modern.ini"))&&Array.IndexOf(a,"--remove")<0)try{var l=CultureInfo.InstalledUICulture.TwoLetterISOLanguageName;Store.I("Language",0,l=="ru"||l=="uk"||l=="be"||l=="kk"?0:1);}catch(IOException){}   // first start: the language of Windows
+  // EN unless explicitly selected in modern.ini.
   if(Array.IndexOf(a,"--install")>=0||Array.IndexOf(a,"--remove")>=0){string f=Path.Combine(Store.Pc,Exe);bool del=Array.IndexOf(a,"--remove")>=0;string r=!File.Exists(f)?"Не нашёл игру: ":Running()?"Игра уже запущена":del?Setup.Remove(f):Setup.Install(f);
-   if(Array.IndexOf(a,"--silent")<0)MessageBox.Show(r??(del?"Мод удалён, игра снова как была. Лаунчер и эту папку можно стереть.\n\nThe mod is removed, the game is as it was.":"Готово / Done"),"Web of Shadows");return r==null?0:2;}
+   if(r!=null)Console.Error.WriteLine(r);if(Array.IndexOf(a,"--silent")<0)MessageBox.Show(r??(del?"Мод удалён, игра снова как была. Лаунчер и эту папку можно стереть.\n\nThe mod is removed, the game is as it was.":"Готово / Done"),"Web of Shadows");return r==null?0:2;}
   var app=new Application();try{var w=new Launcher();string t=arg("--selftest");if(t!=null){w.SelfTest(t);return 0;}string q=arg("--quiet");if(q!=null)w.Quiet(q);app.Run(w);return 0;}
   catch(Exception x){string t=arg("--selftest")??arg("--quiet");if(t!=null&&!Directory.Exists(t))File.WriteAllText(t+".error",x.ToString());else if(t!=null)File.WriteAllText(Path.Combine(t,"log.txt"),x.ToString());else MessageBox.Show(x.Message,"Web of Shadows");return 1;}}
 }

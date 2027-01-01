@@ -38,6 +38,7 @@
    <Button x:Name="B0" Style="{StaticResource Slant}" FontSize="25" Width="204" Margin="12,0,0,0">Настройки</Button>
    <Button x:Name="B3" Style="{StaticResource Slant}" FontSize="25" Width="226" Margin="12,0,0,0">Управление</Button>
    <Button x:Name="B4" Style="{StaticResource Slant}" FontSize="25" Width="184" Margin="12,0,0,0">Геймпад</Button>
+   <Button x:Name="UpdateBtn" Style="{StaticResource Slant}" FontSize="25" Width="150" Margin="12,0,0,0">Update</Button>
   </StackPanel>
  </Grid>
  <Grid x:Name="Set" Margin="0,176,0,0" Visibility="Collapsed" Opacity="0">
@@ -47,6 +48,7 @@
   <Button x:Name="PlaySmall" Style="{StaticResource Slant}" FontSize="19" Width="150" Height="50" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,20,0">Играть</Button>
   <UniformGrid x:Name="Rows" Columns="2" VerticalAlignment="Top" Margin="60,62,20,0"/>
  </Grid>
+ <Grid VerticalAlignment="Bottom" Margin="60,0,60,46" Height="32"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="SelectedGameFolder" FontSize="15" Foreground="#B9B6C4" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,15,0"/><Button x:Name="ChangeGameFolder" Grid.Column="1" Style="{StaticResource Plain}" FontSize="16" Padding="10,0" Content="Change folder"/></Grid>
  <TextBlock x:Name="Hint" FontSize="16" Foreground="#D8D3D6" Margin="60,0,60,17" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis"/>
  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
   <Button x:Name="Min" Style="{StaticResource Plain}" Width="46" Height="36" AutomationProperties.Name="Свернуть" HorizontalContentAlignment="Center">–</Button>
